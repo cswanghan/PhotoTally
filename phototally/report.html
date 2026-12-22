@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="__LANG__">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>PhotoTally · Offline audit</title>
+<style>
+* { box-sizing:border-box }
+:root { color-scheme:light; --paper:#f6f7fa; --ink:#182443; --muted:#5c6980; --line:#dee4ef; --accent:#3b46c1; --green:#10725f; --red:#a43e26 }
+body { margin:0; background:var(--paper); color:var(--ink); font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; font-variant-numeric:tabular-nums }
+main { max-width:1200px; margin:auto; padding:0 4vw 40px }
+header, .bar, nav, form, footer { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
+header { padding:23px 0 26px; gap:12px }
+.brand { font-size:21px; font-weight:780; letter-spacing:-.7px }
+.spacer { flex:1 }
+small, .sub { color:var(--muted); font-size:13px }
+button, input, select, .action { color:inherit; border:1px solid var(--line); border-radius:9px; background:white; font:inherit; font-size:14px; padding:8px 12px; min-height:40px; cursor:pointer }
+input { cursor:text; flex:1 1 175px; width:100%; min-width:0 }
+select { max-width:100% }
+button:hover:not(:disabled), .action:hover { border-color:var(--accent); color:var(--accent) }
+button:disabled { opacity:.45; cursor:not-allowed }
+button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible { outline:3px solid #6277ee; outline-offset:2px }
+.hero { background:white; border:1px solid var(--line); border-radius:20px; display:grid; grid-template-columns:1.25fr 1fr; gap:20px; padding:30px 32px; box-shadow:0 5px 26px #14255205 }
+h1 { font-size:clamp(22px,2.6vw,32px); line-height:1.3; margin:6px 0 8px; letter-spacing:-.7px }
+.eyebrow { color:var(--accent); font-size:12px; letter-spacing:1px; font-weight:700 }
+.score { display:flex; gap:13px; align-items:center; margin:20px 0 7px }
+.progress { background:#e3e9f2; height:10px; border-radius:10px; overflow:hidden; flex:1 }
+#fill { background:linear-gradient(90deg,#4949c4,#3d87d3,#1ea994); height:100%; border-radius:inherit }
+.stats { display:grid; grid-template-columns:1fr 1fr; gap:8px }
+.stat { background:#f5f7fb; padding:11px 16px; border-radius:11px }
+.stat b { font-size:24px; display:block; line-height:1.25; letter-spacing:-.6px }
+.stat:nth-child(3) { background:#e3f6f0; color:var(--green) }
+.stat:nth-child(4) { background:#fff1e6; color:var(--red) }
+.stat span { font-size:13px }
+.notice { margin:14px 0; background:#fff0d5; color:#814109; border-radius:10px; padding:12px 17px }
+nav { gap:5px; margin:26px 0 14px }
+nav button { border:1px solid transparent; color:var(--muted); background:transparent; padding:7px 12px; font-weight:580 }
+nav button[aria-pressed=true] { color:white; background:var(--ink) }
+nav button[aria-pressed=true]:hover { color:white }
+form { margin-bottom:14px }
+#save { background:var(--accent); color:white; border-color:transparent }
+#save:hover { background:#262e96 }
+#records { border:1px solid var(--line); border-radius:14px; overflow:hidden; background:#fff }
+.line { display:grid; grid-template-columns:minmax(126px,.9fr) minmax(0,1.5fr) minmax(0,1.5fr) 16px; gap:16px; align-items:start; padding:16px 20px }
+.labels { font-size:12px; color:var(--muted); background:#eef2f8; font-weight:600; padding:11px 20px }
+details { border-top:1px solid var(--line) }
+summary { list-style:none; cursor:pointer }
+summary::-webkit-details-marker { display:none }
+summary:hover { background:#f7f9ff }
+summary:after { content:'＋'; color:var(--muted); line-height:1.6 }
+details[open] summary:after { content:'−' }
+details[open] { background:#f7f9ff }
+.tag { display:inline-block; background:#fff0df; color:#90471b; font-weight:650; font-size:12px; padding:3px 9px; border-radius:6px; margin:0 5px 4px 0 }
+.tag.green { background:#e3f5ee; color:var(--green) }
+.tag.blue { background:#e9ecfc; color:#3949a5 }
+.tag.red { background:#fce6e1; color:#9b3522 }
+.path { overflow-wrap:anywhere; font-weight:550; font-size:14px; white-space:pre-wrap }
+.path small { display:block; font-weight:400; line-height:1.5; margin-top:3px }
+.path i { display:none }
+.info { padding:0 20px 14px; max-width:100%; overflow-wrap:anywhere }
+.info p { margin:0 0 6px; font-size:14px }
+code { display:block; color:var(--muted); font-size:12px; overflow-wrap:anywhere }
+footer { padding:17px 0; color:var(--muted); font-size:13px }
+#empty { padding:30px; text-align:center; color:var(--muted) }
+#guide { border-top:1px solid var(--line); padding-top:17px }
+#guide p { margin:4px 0 }
+@media(max-width:760px) {
+ main { padding:0 14px 20px } .hero { grid-template-columns:1fr; gap:18px; padding:20px } header { padding:15px 0 }
+ .stat { padding:10px 12px } .stat b { font-size:21px }
+ nav { margin-top:16px } nav button { padding:6px 9px; font-size:13px }
+ form { gap:7px } form input { flex-basis:100% } form select { flex:1; min-width:0 }
+ .line { grid-template-columns:1fr 17px; gap:9px; padding:14px 16px }
+ .labels { display:none } .line > * { grid-column:1 } summary:after { grid-column:2; grid-row:1 }
+ .path i { display:inline-block; font-style:normal; font-size:12px; color:var(--muted); margin-right:8px }
+ .info { padding:0 16px 14px } .sub { font-size:12px } header small { display:none }
+}
+@media print { body { background:white } form,nav,button {display:none} details {break-inside:avoid} }
+</style>
+<main>
+<header>
+<svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true">
+<rect x="2" y="3" width="29" height="29" rx="8" transform="rotate(-8 16 18)" fill="#8BE4CB"/>
+<rect x="7" y="8" width="31" height="30" rx="8" fill="#3943BD"/>
+<circle cx="16" cy="17" r="3" fill="#f8d493"/>
+<path d="M14 26l6 5 11-14" fill="none" stroke="white" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+<span class="brand">PhotoTally</span><span class="spacer"></span><small id="local"></small><button id="lang"></button>
+</header>
+<section class="hero">
+<div><div class="eyebrow" id="kicker"></div><h1 id="headline"></h1>
+<div class="sub" id="explain"></div><div class="score"><div class="progress"><div id="fill"></div></div><b id="ratio"></b></div>
+<small id="formula"></small></div><div class="stats" id="stats"></div>
+</section>
+<div id="warning" class="notice" hidden></div>
+<nav id="tabs"></nav>
+<form><input type="search" id="search"><select id="status"></select><button type="button" id="save"></button></form>
+<section id="records">
+<div class="line labels" id="columns"></div>
+<div id="rows"></div>
+</section>
+<footer><span id="count" aria-live="polite"></span><span class="spacer"></span><button id="back"></button><button id="next"></button></footer>
+<section id="guide" class="sub"></section>
+<noscript>请在浏览器启用 JavaScript 或打开 audit.json。 Enable JavaScript or read audit.json.</noscript>
+</main>
+<script id="data" type="application/json">__REPORT_DATA__</script>
+<script>
+'use strict';
+const data=JSON.parse(document.getElementById('data').textContent), S=data.summary;
+const el=id=>document.getElementById(id);
+let zh=document.documentElement.lang==='zh', page=0, selected=[], tab=S.review?'review':'all';
+const t=(cn,en)=>zh?cn:en, n=v=>v.toLocaleString(zh?'zh-CN':'en-US');
+function node(parent,tag,text,style=''){
+  const v=document.createElement(tag); v.className=style; v.textContent=text; parent.append(v); return v;
+}
+function size(v){
+  let i=0; while(v>=1024&&i<4){v/=1024;i++}
+  return v.toFixed(i===0?0:1)+' '+['B','KiB','MiB','GiB','TiB'][i];
+}
+function words(){return {
+  same:t('原路径一致','Same path'),
+  relocated:t('移位或改名','Moved or renamed'),
+  missing:t('未找到原件','Not found'),
+  changed:t('同名内容不同','Bytes differ'),
+  possible_transcode:t('可能转码','Possible conversion'),
+  fewer_copies:t('副本减少','Fewer copies'),
+  extra:t('仅目标有','Target only'),
+  skipped:t('未核对','Skipped'),
+  orphan_still:t('疑似只剩照片','Still only?'),
+  orphan_movie:t('疑似只剩视频','Movie only?'),
+  pair_split:t('配对分离','Pair split?'),
+  motion_removed:t('动态标记消失','Motion tag gone'),
+  motion_suspect:t('视频段异常','Video range suspect'),
+  motion_unverified:t('动态格式待验','Check motion format'),
+  bounded:t('已定位视频段','Motion range found'),
+  live_marker:t('有实况标记','Live markers'),
+  possible_combined:t('可能已合并','Possibly merged'),
+  possible_split:t('可能已拆分','Possibly separated'),
+  lone_mov_source:t('原始 MOV 缺同名照片','Lone MOV in source'),
+  lone_mov_target:t('目标 MOV 缺同名照片','Lone MOV in target'),
+  suspect:t('视频段异常','Suspect video range'),
+  unverified:t('动态格式待验','Unverified layout'),
+  link:t('链接已跳过','Link skipped'),
+  special:t('非普通文件','Special file'),
+  empty:t('空文件','Empty file'),
+  unreadable:t('读取失败','Read failed'),
+  changed_during_read:t('扫描时发生变动','Changed during scan'),
+  source:t('原始','Source'),target:t('目标','Target')
+}}
+function advice(){return {
+  missing:t('请在目标相册搜索文件，确认是否少导出了相册或分卷。','Search the destination library and check for missing albums or export parts.'),
+  changed:t('并排查看两个文件和拍摄信息。改动也可能只涉及元数据。','Compare the files and capture details. Metadata alone can change the bytes.'),
+  possible_transcode:t('仅文件主名相同，扩展名不同。核对画质、动态效果和拍摄时间。','Only the stem agrees. Verify quality, motion and capture time.'),
+  fewer_copies:t('另有一份相同内容。确认是否为合并重复项，检查相册归属。','An identical copy exists. Check deduplication and album membership.'),
+  extra:t('可能为新增内容或多余副本。保留此文件，确认来源。','May be new or duplicated. Keep this file and check its origin.'),
+  skipped:t('检查本地下载和访问权限，确认文件已稳定后重试。','Check local availability and permissions. Retry when the file has settled.'),
+  orphan_still:t('核对原始 MOV 是否未导出或已合入另一种动态照片。','Check whether the MOV was omitted or embedded into a motion still.'),
+  orphan_movie:t('核对关联照片是否缺失、改名或转为其他格式。','Check whether the still was omitted, renamed or converted.'),
+  pair_split:t('两部分的目录或主名已不同。请在目标相册测试播放。','The folder or stem differs. Check playback in the target library.'),
+  possible_combined:t('目标照片含视频段。请确认它是否包含这段 MOV，并测试播放。','The destination photo contains video. Check whether it includes this MOV and plays correctly.'),
+  possible_split:t('目标目录里有同名 MOV 和照片，请核对它们是否来自这张动态照片。','Check whether the target still and MOV came from this motion photo.'),
+  lone_mov_source:t('原始 MOV 有实况标记。检查原始导出是否漏了照片，或文件名是否不同。','Check whether the source still is missing or was exported under a different name.'),
+  lone_mov_target:t('目标 MOV 有实况标记。检查目标照片是否改名或单独存放。','Check whether the target still has a different name or folder.'),
+  motion_removed:t('请长按目标照片检查动态视频是否仍在。','Press and hold the destination photo to check for motion.'),
+  motion_suspect:t('声明的视频范围与容器不符。保留原件并重新下载核验。','The declared video range failed a container check. Keep originals and try a fresh download.'),
+  motion_unverified:t('可能为厂商扩展格式。请在原设备及目标设备分别播放。','Possibly a vendor-specific format. Try playback on both devices.')
+}}
+const tabs={
+  review:r=>r.review, all:r=>true, motion:r=>r.flags.length||r.source?.motion||r.target?.motion||r.pair_source||r.pair_target,
+  exact:r=>['same','relocated'].includes(r.status), extra:r=>r.status==='extra'
+};
+function init(){
+  document.documentElement.lang=zh?'zh':'en';
+  const w=words(), exact=S.source?S.exact/S.source:0;
+  const headline=!S.source?t('没有可核对的原始媒体','No readable source media'):
+    S.review?t(n(S.review)+' 项需要复核',n(S.review)+(S.review===1?' item to review':' items to review')):t('已找到全部原始文件','All source files accounted for');
+  el('headline').textContent=headline;
+  el('kicker').textContent=t('相册迁移核对','PHOTO TRANSFER AUDIT');
+  el('explain').textContent=t('展开记录，查看建议和校验值。确认相册可用前请保留原件。','Expand a row for suggested checks and hashes. Keep originals until you verify playback.');
+  el('local').textContent=t('离线报告 · 只读','Offline report · Read-only');
+  el('lang').textContent=zh?'English':'中文';
+  el('fill').style.width=(100*exact)+'%';
+  el('ratio').textContent=S.source?(100*exact).toFixed(1)+'%':'—';
+  el('formula').textContent=t('原始文件中，大小与 SHA-256 均匹配的比例，含改名文件。','Share of source files matched by size and SHA-256, including renames.');
+  const stats=el('stats'); stats.replaceChildren();
+  for(const [label,v] of [[w.source,S.source],[w.target,S.target],[t('内容一致','Exact matches'),S.exact],[t('待复核','Review'),S.review]]){
+    const cell=node(stats,'div','','stat'); node(cell,'b',n(v)); node(cell,'span',label);
+  }
+  el('warning').hidden=!S.skipped&&S.source>0;
+  el('warning').textContent=!S.source?t('请检查原始目录和文件类型后再次运行。','Check the source folder and supported file types, then run again.'):t(n(S.skipped)+' 项未参与核对。先检查链接、空文件和读取权限，再判断缺失。',
+    n(S.skipped)+' skipped. Check links, empty files and permissions before concluding anything is missing.');
+  const labels={review:t('待复核','Review'),all:t('全部','All'),motion:t('动态与配对','Motion & pairs'),exact:t('一致','Matched'),extra:w.extra};
+  el('tabs').replaceChildren();
+  for(const k in tabs){
+    const b=node(el('tabs'),'button',labels[k]+'  '+n(data.rows.filter(tabs[k]).length));
+    b.dataset.tab=k;
+    b.onclick=()=>{tab=k;el('status').value='';apply()};
+  }
+  const menu=el('status'), prior=menu.value;
+  menu.replaceChildren(); node(menu,'option',t('全部状态','All statuses')).value='';
+  for(const [key,v] of Object.entries({...S.status,...S.flags})){
+    node(menu,'option',w[key]+'  '+n(v)).value=key;
+  }
+  menu.value=prior;
+  menu.setAttribute('aria-label',t('按状态筛选','Filter by status'));
+  el('search').placeholder=t('搜索文件名或相对路径','Search names or relative paths');
+  el('search').setAttribute('aria-label',el('search').placeholder);
+  el('save').textContent=t('导出筛选结果 ↓','Save selection ↓');
+  el('columns').replaceChildren();
+  for(const col of [t('状态','Status'),w.source,w.target]) node(el('columns'),'div',col);
+  el('back').textContent=t('上一页','Back'); el('next').textContent=t('下一页','Next');
+  el('guide').replaceChildren();
+  node(el('guide'),'p',t('原始 '+size(S.source_bytes)+' · 目标 '+size(S.target_bytes)+' · 候选配对 '+n(S.pair_candidates)+' 组 · 忽略非媒体等文件 '+n(S.ignored_source+S.ignored_target)+' 个',
+    'Source '+size(S.source_bytes)+' · Target '+size(S.target_bytes)+' · '+n(S.pair_candidates)+' candidate pair(s) · '+n(S.ignored_source+S.ignored_target)+' ignored file(s)'));
+  node(el('guide'),'p',t('同名文件及照片与 MOV 的配对均为线索。核对不涵盖相册归属、JSON 旁车或实际播放效果。报告含相对路径与文件指纹，请妥善保管。',
+   'Name-based hints and still/MOV pairs are provisional. Album membership, sidecars and playback are not verified. Keep these relative paths and fingerprints private.'));
+  apply();
+}
+function row(r,w,a){
+  const detail=node(el('rows'),'details','');
+  const title=node(detail,'summary','','line'), labels=node(title,'div','');
+  const shade=r.status==='extra'?'blue':['skipped','missing'].includes(r.status)?'red':tabs.exact(r)?'green':'';
+  node(labels,'span',w[r.status],'tag '+shade);
+  for(const flag of r.flags) node(labels,'span',w[flag],'tag red');
+  for(const side of ['source','target']){
+    const item=r[side], v=node(title,'div','','path');
+    node(v,'i',w[side]);
+    const path=item?.path??(side===r.side?r.issue.path:'—');
+    node(v,'bdi',path);
+    if(item) node(v,'small',size(item.bytes)+(item.motion?' · '+w[item.motion]:''));
+    else if(side===r.side) node(v,'small',w[r.issue.reason]);
+  }
+  const info=node(detail,'div','','info');
+  for(const key of [...r.flags,r.status]) if(a[key])node(info,'p',a[key]);
+  if(r.pair_source)node(info,'p',t('原始候选配对 · ','Source pair candidate · ')+r.pair_source);
+  if(r.pair_target)node(info,'p',t('目标候选配对 · ','Target pair candidate · ')+r.pair_target);
+  if(r.partner)node(info,'p',t('目标中的另一部分 · ','Other part in target · ')+r.partner);
+  if(r.example)node(info,'p',t('目标中的相同内容 · ','Same content in target · ')+r.example);
+  for(const side of ['source','target']) if(r[side]) node(info,'code',w[side]+' SHA-256  '+r[side].sha256);
+}
+const batch=60;
+function render(){
+  const from=page*batch, w=words(), a=advice();
+  el('rows').replaceChildren();
+  for(const item of selected.slice(from,from+batch)) row(item,w,a);
+  if(!selected.length) node(el('rows'),'div',t('无匹配结果。请清空搜索或更换筛选项。','No results. Clear the search or change filters.')).id='empty';
+  el('count').textContent=n(selected.length?from+1:0)+'–'+n(Math.min(selected.length,from+batch))+' / '+n(selected.length);
+  el('back').disabled=page===0;
+  el('next').disabled=from+batch>=selected.length;
+  el('save').disabled=!selected.length;
+}
+function apply(){
+  const q=el('search').value.trim().toLowerCase().normalize(), status=el('status').value;
+  document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',String(tab===b.dataset.tab)));
+  selected=data.rows.filter(r=>tabs[tab](r)&&(!status||r.status===status||r.flags.includes(status))&&
+    (!q||[r.source?.path,r.target?.path,r.example,r.partner,r.pair_source,r.pair_target,r.issue?.path].some(v=>v&&v.toLowerCase().normalize().includes(q))));
+  page=0;render();
+}
+el('lang').onclick=()=>{zh=!zh;init()};
+el('search').oninput=apply;
+el('status').onchange=()=>{tab='all';apply()};
+document.querySelector('form').onsubmit=e=>e.preventDefault();
+el('back').onclick=()=>{page--;render();el('tabs').scrollIntoView()};
+el('next').onclick=()=>{page++;render();el('tabs').scrollIntoView()};
+el('save').onclick=()=>{
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(selected,null,2)],{type:'application/json'}));
+  link.download='phototally-selection.json';link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),5000);
+};
+init();
+</script>
+</html>

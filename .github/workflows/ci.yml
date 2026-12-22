@@ -1,0 +1,36 @@
+name: CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            python: "3.10"
+          - os: macos-latest
+            python: "3.14"
+          - os: windows-latest
+            python: "3.13"
+    runs-on: ${{ matrix.os }}
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m unittest discover -s tests -v
+      - run: python -m phototally demo --lang en -o demo-output
+      - run: python -m phototally compare demo-output/before demo-output/after -o comparison
+      - name: Verify example report
+        run: >
+          python -c "from pathlib import Path; import json;
+          result = json.loads(Path('comparison/audit.json').read_text());
+          assert result['summary']['exact'] == 3 and result['summary']['review'] == 5;
+          assert Path('comparison/index.html').is_file()"

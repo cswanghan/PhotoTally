@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" stroke-linejoin="round" stroke-linecap="round">
+<title>PhotoTally · Check what made it across</title>
+<rect x="0" y="0" width="1200" height="320" rx="0" fill="#151d41" stroke="none" stroke-width="0"/>
+<circle cx="971" cy="160" r="117" fill="none" stroke="#273361" stroke-width="2"/>
+<circle cx="971" cy="160" r="146" fill="none" stroke="#273361" stroke-width="2"/>
+<circle cx="971" cy="160" r="175" fill="none" stroke="#273361" stroke-width="2"/>
+<circle cx="971" cy="160" r="204" fill="none" stroke="#273361" stroke-width="2"/>
+<circle cx="971" cy="160" r="233" fill="none" stroke="#273361" stroke-width="2"/>
+<g transform="rotate(-13 889 144)">
+<rect x="753" y="70" width="208" height="158" rx="15" fill="#fffdf6" stroke="none" stroke-width="0"/>
+<rect x="763" y="80" width="188" height="113" rx="8" fill="#a7cdf8" stroke="none" stroke-width="0"/>
+<circle cx="890" cy="114" r="21" fill="#ffdc8a" stroke="none" stroke-width="0"/>
+<path d="M763 171l59 -50 56 43 32 -23 41 35v17H763Z" fill="#4367b0" stroke="none" stroke-width="0"/>
+<rect x="770" y="206" width="75" height="8" rx="4" fill="#c3c8d8" stroke="none" stroke-width="0"/>
+</g>
+<g transform="rotate(10 1002 150)">
+<rect x="906" y="74" width="208" height="158" rx="15" fill="#fffdf6" stroke="none" stroke-width="0"/>
+<rect x="916" y="84" width="188" height="113" rx="8" fill="#f49483" stroke="none" stroke-width="0"/>
+<circle cx="1043" cy="118" r="21" fill="#ffdc8a" stroke="none" stroke-width="0"/>
+<path d="M916 175l59 -50 56 43 32 -23 41 35v17H916Z" fill="#4c57a8" stroke="none" stroke-width="0"/>
+<rect x="923" y="210" width="75" height="8" rx="4" fill="#c3c8d8" stroke="none" stroke-width="0"/>
+</g>
+<circle cx="1053" cy="224" r="48" fill="#7de3cf" stroke="#151d41" stroke-width="7"/>
+<path d="M1034 224l14 13 24 -28" fill="none" stroke="#151d41" stroke-width="9"/>
+<text x="68" y="82" fill="#7de3cf" font-size="17.5" font-family="ui-monospace,monospace" font-weight="650" letter-spacing="2.5">iCLOUD   /   GOOGLE PHOTOS</text>
+<text x="63" y="181" fill="#fffdf6" font-size="88" font-family="system-ui,Segoe UI,Arial,sans-serif" font-weight="740" letter-spacing="-3.6">PhotoTally</text>
+<text x="68" y="241" fill="#fffdf6" font-size="27" font-family="system-ui,Segoe UI,Arial,sans-serif" font-weight="460" letter-spacing="-0.3">Check what made it across</text>
+</svg>
