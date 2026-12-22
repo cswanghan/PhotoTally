@@ -22,8 +22,12 @@ def _ext(path):
     return Path(path).suffix[1:].lower()
 
 
+def _identity(info):
+    return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns
+
+
 def _stamp(info):
-    return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns
+    return _identity(info), info.st_ctime_ns
 
 
 def _read(path, before):
@@ -34,7 +38,10 @@ def _read(path, before):
     is_mov = _ext(path) == "mov"
     tail = b""
     with path.open("rb") as stream:
-        if _stamp(os.fstat(stream.fileno())) != _stamp(before):
+        # Windows can return creation time for lstat and change time for
+        # fstat (python/cpython#157671). Compare ctime within each API.
+        opened = os.fstat(stream.fileno())
+        if _identity(opened) != _identity(before):
             raise OSError("changed")
         while True:
             chunk = stream.read(1024 * 1024)
@@ -49,7 +56,7 @@ def _read(path, before):
         motion = "live_marker" if is_mov and not markers else None
         if _ext(path) in {"jpg", "jpeg", "jpe"}:
             motion = inspect_jpeg(stream, total)
-        if total != before.st_size or _stamp(os.fstat(stream.fileno())) != _stamp(before):
+        if total != before.st_size or _stamp(os.fstat(stream.fileno())) != _stamp(opened):
             raise OSError("changed")
     if _stamp(path.lstat()) != _stamp(before):
         raise OSError("changed")

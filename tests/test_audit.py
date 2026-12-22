@@ -3,6 +3,7 @@ import os
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from phototally.audit import compare, inventory
@@ -98,6 +99,37 @@ class Exports(unittest.TestCase):
             files, skipped, _ = inventory(self.a)
         self.assertFalse(files)
         self.assertEqual({item["reason"] for item in skipped}, {"changed_during_read", "unreadable"})
+
+    def _handle_info(self, filename, delta):
+        info = (self.a / filename).lstat()
+        return SimpleNamespace(st_dev=info.st_dev, st_ino=info.st_ino,
+                               st_size=info.st_size, st_mtime_ns=info.st_mtime_ns,
+                               st_ctime_ns=info.st_ctime_ns + delta)
+
+    def test_consistent_handle_with_different_path_ctime(self):
+        self.add(self.a, {"video.mp4": b"content"})
+        opened = self._handle_info("video.mp4", 1000)
+        with patch("phototally.audit.os.fstat", return_value=opened):
+            files, skipped, _ = inventory(self.a)
+        self.assertIn("video.mp4", files)
+        self.assertFalse(skipped)
+
+    def test_ctime_changes_on_open_handle_still_detected(self):
+        self.add(self.a, {"video.mp4": b"content"})
+        reads = [self._handle_info("video.mp4", n) for n in (1000, 2000)]
+        with patch("phototally.audit.os.fstat", side_effect=reads):
+            files, skipped, _ = inventory(self.a)
+        self.assertFalse(files)
+        self.assertEqual(skipped, [{"path": "video.mp4", "reason": "changed_during_read"}])
+
+    def test_file_replaced_before_open(self):
+        self.add(self.a, {"video.mp4": b"content"})
+        replaced = self._handle_info("video.mp4", 0)
+        replaced.st_ino += 1
+        with patch("phototally.audit.os.fstat", return_value=replaced):
+            files, skipped, _ = inventory(self.a)
+        self.assertFalse(files)
+        self.assertEqual(skipped, [{"path": "video.mp4", "reason": "changed_during_read"}])
 
     def test_large_file_reads_are_bounded(self):
         class CheckedStream(io.BytesIO):
